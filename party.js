@@ -130,7 +130,7 @@
     if (g === 6) {
       h += '<div class="sec">النظام</div><div class="chips">' +
         '<button class="chip' + (!st.teams ? ' on' : '') + '" data-t="0">فردي</button>' +
-        '<button class="chip' + (st.teams ? ' on' : '') + '" data-t="1">زوجي (فرق، ٤ لاعبين)</button></div>';
+        '<button class="chip' + (st.teams ? ' on' : '') + '" data-t="1">فريقين (٢ ضد ٢ · حتى ١٥١)</button></div>';
     }
     var r = st.roster || [];
     h += '<div class="sec">اللاعبون (' + ar(r.length) + ')</div><div class="chips">';
@@ -200,7 +200,7 @@
     }
     if (pk.g === 6) {
       h += '<div class="sec">النظام</div><div class="chips"><button class="chip' + (!pk.t ? ' on' : '') + '" data-pt="0">فردي</button>' +
-        '<button class="chip' + (pk.t ? ' on' : '') + '" data-pt="1">زوجي (فرق)</button></div>';
+        '<button class="chip' + (pk.t ? ' on' : '') + '" data-pt="1">فريقين (٢ ضد ٢)</button></div>';
     }
     h += '<button class="btn" id="pkgo" style="margin-top:10px">ابدأها الآن ▶</button>' +
       '<button class="btn ghost" id="pklobby">غرفة الانتظار</button><button class="btn ghost" id="pkx">إلغاء</button>';
@@ -332,6 +332,13 @@
   }
   var pickTile = -1, lastHandN = 0, lastDrawSeq = -1, drawing = false;
   function renderDomino() {
+    if (st.intro) {
+      // العرض التقديمي للفريقين على الشاشة: لا لعب حتى ينتهي
+      m.innerHTML = '<div class="q" style="font-size:24px;margin-top:30px">🁫 دومينو · فريقين</div>' +
+        (st.partner ? '<div class="q" style="font-size:20px">🤝 شريكك: <b>' + esc(st.partner) + '</b></div>' : '') +
+        '<div class="muted" style="text-align:center;font-size:17px">انظروا إلى الشاشة… المباراة حتى ' + ar(st.target || 151) + ' نقطة</div>';
+      return;
+    }
     var hand = st.hand || [], pl = st.playable || [], my = st.myTurn, ends = st.ends;
     var canAny = pl.some(function (x) { return x; });
     var h = '';
