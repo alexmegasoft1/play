@@ -535,7 +535,10 @@
       e.preventDefault();
       var files = Array.prototype.slice.call(input.files || []);
       if (!files.length) { toast('اختر صورة أو فيديو أولًا.', 'error'); return; }
-      var show = document.getElementById('media-show').checked ? '1' : '';
+      var showAll = document.getElementById('media-show').checked;
+      // ملف واحد: يُعرض فور رفعه. عدة ملفات: تُرفع كلها ثم تُعرض معًا متتابعة على الشاشة
+      var show = showAll && files.length === 1 ? '1' : '';
+      var ids = [];
       var chain = Promise.resolve();
       files.forEach(function (file) {
         var row = document.createElement('div');
@@ -550,7 +553,8 @@
           return post('media_upload', form, function (p) {
             row.querySelector('.bar').style.width = p + '%';
             row.querySelector('.pct').textContent = p + '٪';
-          }).then(function () {
+          }).then(function (res) {
+            if (res && res.id) ids.push(res.id);
             row.querySelector('.pct').textContent = 'تم';
           }).catch(function (err) {
             row.querySelector('.pct').textContent = err;
@@ -558,7 +562,21 @@
           });
         });
       });
-      chain.then(function () { setTimeout(function () { location.reload(); }, 800); });
+      chain.then(function () {
+        if (showAll && files.length > 1 && ids.length) {
+          var f = new FormData();
+          f.append('ids', ids.join(','));
+          return post('media_show_many', f).then(function () { toast('ستُعرض ' + ids.length + ' ملفات على الشاشة متتابعة.'); }).catch(function (e) { toast(String(e), 'error'); });
+        }
+      }).then(function () {
+        // في ريموت الموبايل لا نعيد تحميل الصفحة: نفرّغ الاختيار فقط
+        if (uploadForm.hasAttribute('data-noreload')) {
+          setTimeout(function () { list.innerHTML = ''; input.value = ''; var l = document.getElementById('media-files-label'); if (l) l.textContent = 'اختر صورًا من الموبايل للشاشة'; }, 2500);
+          if (!(showAll && files.length > 1)) toast('أُرسلت إلى الشاشة.');
+          return;
+        }
+        setTimeout(function () { location.reload(); }, 900);
+      });
     });
   }
 
